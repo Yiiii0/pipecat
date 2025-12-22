@@ -17,7 +17,7 @@ from pipecat.frames.frames import (
     OutputTransportMessageUrgentFrame,
     StartFrame,
 )
-from pipecat.processors.frameworks.rtvi import RTVI_MESSAGE_LABEL
+from pipecat.processors.frameworks.rtvi_protocol_v1 import RTVI_MESSAGE_LABEL
 from pipecat.utils.base_object import BaseObject
 
 
