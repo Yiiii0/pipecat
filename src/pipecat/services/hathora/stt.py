@@ -19,7 +19,7 @@ from pipecat.frames.frames import (
     Frame,
     TranscriptionFrame,
 )
-from pipecat.services.settings import NOT_GIVEN, STTSettings, _NotGiven
+from pipecat.services.settings import NOT_GIVEN, STTSettings, _NotGiven, _warn_deprecated_param
 from pipecat.services.stt_latency import HATHORA_TTFS_P99
 from pipecat.services.stt_service import SegmentedSTTService
 from pipecat.transcriptions.language import Language
@@ -53,6 +53,9 @@ class HathoraSTTService(SegmentedSTTService):
     class InputParams(BaseModel):
         """Optional input parameters for Hathora STT configuration.
 
+        .. deprecated:: 1.0
+            Use ``settings=HathoraSTTSettings(...)`` instead.
+
         Parameters:
             language: Language code (if supported by model).
             config: Some models support additional config, refer to
@@ -71,6 +74,7 @@ class HathoraSTTService(SegmentedSTTService):
         api_key: Optional[str] = None,
         base_url: str = "https://api.models.hathora.dev/inference/v1/stt",
         params: Optional[InputParams] = None,
+        settings: Optional[HathoraSTTSettings] = None,
         ttfs_p99_latency: Optional[float] = HATHORA_TTFS_P99,
         **kwargs,
     ):
@@ -85,20 +89,33 @@ class HathoraSTTService(SegmentedSTTService):
                 provision one [here](https://models.hathora.dev/tokens).
             base_url: Base API URL for the Hathora STT service.
             params: Configuration parameters.
+
+                .. deprecated:: 1.0
+                    Use ``settings=HathoraSTTSettings(...)`` instead.
+
+            settings: Runtime-updatable settings. When provided alongside deprecated
+                parameters, ``settings`` values take precedence.
             ttfs_p99_latency: P99 latency from speech end to final transcript in seconds.
                 Override for your deployment. See https://github.com/pipecat-ai/stt-benchmark
             **kwargs: Additional arguments passed to the parent class.
         """
-        params = params or HathoraSTTService.InputParams()
+        if params is not None:
+            _warn_deprecated_param("params", "HathoraSTTSettings")
+
+        _params = params or HathoraSTTService.InputParams()
+
+        default_settings = HathoraSTTSettings(
+            model=model,
+            language=_params.language,
+            config=_params.config,
+        )
+        if settings is not None:
+            default_settings.apply_update(settings)
 
         super().__init__(
             sample_rate=sample_rate,
             ttfs_p99_latency=ttfs_p99_latency,
-            settings=HathoraSTTSettings(
-                model=model,
-                language=params.language,
-                config=params.config,
-            ),
+            settings=default_settings,
             **kwargs,
         )
         self._api_key = api_key or os.getenv("HATHORA_API_KEY")

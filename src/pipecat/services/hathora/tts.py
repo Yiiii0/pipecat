@@ -22,7 +22,7 @@ from pipecat.frames.frames import (
     TTSStartedFrame,
     TTSStoppedFrame,
 )
-from pipecat.services.settings import NOT_GIVEN, TTSSettings, _NotGiven
+from pipecat.services.settings import NOT_GIVEN, TTSSettings, _NotGiven, _warn_deprecated_param
 from pipecat.services.tts_service import TTSService
 from pipecat.utils.tracing.service_decorators import traced_tts
 
@@ -73,6 +73,9 @@ class HathoraTTSService(TTSService):
     class InputParams(BaseModel):
         """Optional input parameters for Hathora TTS configuration.
 
+        .. deprecated:: 1.0
+            Use ``HathoraTTSSettings`` directly via the ``settings`` parameter instead.
+
         Parameters:
             speed: Speech speed multiplier (if supported by model).
             config: Some models support additional config, refer to
@@ -86,12 +89,13 @@ class HathoraTTSService(TTSService):
     def __init__(
         self,
         *,
-        model: str,
+        model: Optional[str] = None,
         voice_id: Optional[str] = None,
         sample_rate: Optional[int] = None,
         api_key: Optional[str] = None,
         base_url: str = "https://api.models.hathora.dev/inference/v1/tts",
         params: Optional[InputParams] = None,
+        settings: Optional[HathoraTTSSettings] = None,
         **kwargs,
     ):
         """Initialize the Hathora TTS service.
@@ -99,25 +103,50 @@ class HathoraTTSService(TTSService):
         Args:
             model: Model to use; find available models
                 [here](https://models.hathora.dev).
+
+                .. deprecated:: 1.0
+                    Use ``settings=HathoraTTSSettings(model=...)`` instead.
+
             voice_id: Voice to use for synthesis (if supported by model).
+
+                .. deprecated:: 1.0
+                    Use ``settings=HathoraTTSSettings(voice=...)`` instead.
+
             sample_rate: Output sample rate for generated audio.
             api_key: API key for authentication with the Hathora service;
                 provision one [here](https://models.hathora.dev/tokens).
             base_url: Base API URL for the Hathora TTS service.
             params: Configuration parameters.
+
+                .. deprecated:: 1.0
+                    Use ``settings=HathoraTTSSettings(...)`` instead.
+
+            settings: Runtime-updatable settings. When provided alongside deprecated
+                parameters, ``settings`` values take precedence.
             **kwargs: Additional arguments passed to the parent class.
         """
-        params = params or HathoraTTSService.InputParams()
+        if model is not None:
+            _warn_deprecated_param("model", "HathoraTTSSettings", "model")
+        if voice_id is not None:
+            _warn_deprecated_param("voice_id", "HathoraTTSSettings", "voice")
+        if params is not None:
+            _warn_deprecated_param("params", "HathoraTTSSettings")
+
+        _params = params or HathoraTTSService.InputParams()
+
+        default_settings = HathoraTTSSettings(
+            model=model,
+            voice=voice_id,
+            language=None,  # Not applicable here
+            speed=_params.speed,
+            config=_params.config,
+        )
+        if settings is not None:
+            default_settings.apply_update(settings)
 
         super().__init__(
             sample_rate=sample_rate,
-            settings=HathoraTTSSettings(
-                model=model,
-                voice=voice_id,
-                language=None,  # Not applicable here
-                speed=params.speed,
-                config=params.config,
-            ),
+            settings=default_settings,
             **kwargs,
         )
         self._api_key = api_key or os.getenv("HATHORA_API_KEY")
