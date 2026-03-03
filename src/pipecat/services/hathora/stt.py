@@ -53,7 +53,7 @@ class HathoraSTTService(SegmentedSTTService):
     class InputParams(BaseModel):
         """Optional input parameters for Hathora STT configuration.
 
-        .. deprecated:: 1.0
+        .. deprecated:: 1.0.0
             Use ``settings=HathoraSTTSettings(...)`` instead.
 
         Parameters:
@@ -90,7 +90,7 @@ class HathoraSTTService(SegmentedSTTService):
             base_url: Base API URL for the Hathora STT service.
             params: Configuration parameters.
 
-                .. deprecated:: 1.0
+                .. deprecated:: 1.0.0
                     Use ``settings=HathoraSTTSettings(...)`` instead.
 
             settings: Runtime-updatable settings. When provided alongside deprecated

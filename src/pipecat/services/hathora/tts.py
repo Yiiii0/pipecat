@@ -73,7 +73,7 @@ class HathoraTTSService(TTSService):
     class InputParams(BaseModel):
         """Optional input parameters for Hathora TTS configuration.
 
-        .. deprecated:: 1.0
+        .. deprecated:: 1.0.0
             Use ``HathoraTTSSettings`` directly via the ``settings`` parameter instead.
 
         Parameters:
@@ -104,12 +104,12 @@ class HathoraTTSService(TTSService):
             model: Model to use; find available models
                 [here](https://models.hathora.dev).
 
-                .. deprecated:: 1.0
+                .. deprecated:: 1.0.0
                     Use ``settings=HathoraTTSSettings(model=...)`` instead.
 
             voice_id: Voice to use for synthesis (if supported by model).
 
-                .. deprecated:: 1.0
+                .. deprecated:: 1.0.0
                     Use ``settings=HathoraTTSSettings(voice=...)`` instead.
 
             sample_rate: Output sample rate for generated audio.
@@ -118,7 +118,7 @@ class HathoraTTSService(TTSService):
             base_url: Base API URL for the Hathora TTS service.
             params: Configuration parameters.
 
-                .. deprecated:: 1.0
+                .. deprecated:: 1.0.0
                     Use ``settings=HathoraTTSSettings(...)`` instead.
 
             settings: Runtime-updatable settings. When provided alongside deprecated
